@@ -4,20 +4,24 @@ import { PrimaryButton } from '@/src/components/primaryButton';
 import { spacing, typography, colors } from '@/src/constants';
 import { push } from 'expo-router/build/global-state/routing';
 
+// trying calling wavw hand components on the main page
+import { HelloWave } from '@/src/components/hello-wave';
+
 export default function HomeScreen() {
   return (
     <View style={styles.container}>
+      {/*  hello wave here */}
+      <HelloWave/>
+
       <Text style={typography.heading}>Book</Text>
       <Text style={typography.subheading}>
         Track your income. Respect your grind.
       </Text>
-      <Text style={typography.caption}>
-        one of the best way to live your phone hustle free like of making 
-        your daily work
-      </Text>
+     
      <PrimaryButton
      label='Enter transaction'
      onPress={()=>router.push('./addTransaction')}/>
+
 
     </View>
   );
