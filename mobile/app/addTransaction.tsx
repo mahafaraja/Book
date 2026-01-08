@@ -1,9 +1,19 @@
 import { TextInput, View, StyleSheet,Text } from "react-native";
 import {useState} from "react";
 
+// from my small design tokens called (constants)
 import { PrimaryButton } from "@/src/components/primaryButton";
 import { typography, colors, spacing } from "@/src/constants";
 import { Button } from "@react-navigation/elements";
+
+// logic behind the natural language data entry
+import { parsedTransaction } from "@/src/utils/parsetransaction";
+import { useSpeechRecognitionEvent } from "expo-speech-recognition";
+
+// for the icons in expo
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { TouchableOpacity } from "react-native";
+
 
 export default function addTransactionSCreen (){
 
@@ -11,12 +21,14 @@ export default function addTransactionSCreen (){
     const [note, setNote ]= useState('');
     const [transcript, setTranscript] = useState('');
 
+    const [isListening,setIsListening] = useState(false);
+
     function handleSave(){
         console.log(
             {
-                amount,
-            note,
-            createdAt: new Date(),
+              amount,
+              note,
+              createdAt: new Date(),
             }
         )};
 
@@ -27,6 +39,35 @@ export default function addTransactionSCreen (){
     function stopVoice(){
         setTranscript('stopped recording....');
     }
+    // taggle fanction for the recording button
+    const toggleVoice = async () => {
+      if(isListening){
+        await stopVoice();
+        setIsListening(false);
+      }else{
+        await startVoice();
+        setIsListening(true);
+      }
+    };
+     
+    // speech recognition event handler
+
+    useSpeechRecognitionEvent("result", (event) => {
+  const text = event.results[0]?.transcript;
+  if (!text) return;
+
+  setNote(text);
+
+  const parsed = parsedTransaction(text);
+
+  if (parsed.amount) {
+    setAmount(parsed.amount.toString());
+  }
+
+  console.log("Parsed voice transaction:", parsed);
+});
+
+
 
 
         return (
@@ -61,10 +102,28 @@ export default function addTransactionSCreen (){
           style={styles.input}
         />
 
-        <Text>Voice Input: {transcript}</Text>
 
-<PrimaryButton label="Start Voice" onPress={startVoice} />
-<PrimaryButton label="Stop Voice" onPress={stopVoice} />
+        {/* recording button icon  */}
+          <TouchableOpacity
+  onPress={toggleVoice}
+  style={{
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: isListening ? "#E53935" : "#1E88E5",
+    alignItems: "center",
+    justifyContent: "center", 
+  }}
+>
+  <MaterialIcons
+    name={isListening ? "stop" : "mic"}
+    size={24}
+    color="#fff"
+  />
+</TouchableOpacity>
+
+
+        <Text>Voice Input: {transcript}</Text>
 
       </View>
 
